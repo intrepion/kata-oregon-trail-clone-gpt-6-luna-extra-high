@@ -201,3 +201,20 @@ test('pace and rations update selection, and a save toast clears without changin
  assert.equal(run.el('#toast').classes.has('visible'),false);
  assert.deepEqual(run.saved(),chosen);
 });
+
+test('hard travel after the last traveler starves persists a loss even on an injury roll',()=>{
+ const start=restored().saved();
+ const run=restored({
+  miles:75,crossings:['kansas'],food:0,pace:'hard',
+  party:start.party.map(member=>({...member,health:1}))
+ },0.10);
+ run.click('action','travel');
+ const ended=run.saved();
+ assert.equal(ended.outcome,'loss');
+ assert.ok(ended.party.every(member=>!member.alive));
+ assert.equal(run.el('#end-view').hidden,false);
+ assert.match(run.el('#end-message').textContent,/No one in the party is able to continue/);
+ const reopened=open(run.store);
+ assert.equal(reopened.el('#load-save').hidden,true);
+ assert.deepEqual(reopened.saved(),ended);
+});
