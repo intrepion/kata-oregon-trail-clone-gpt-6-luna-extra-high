@@ -304,8 +304,11 @@
         const oxenWear = journey.pace === "hard" ? randomInt(2, 5) : journey.pace === "steady" ? randomInt(0, 2) : 0;
         journey.wagon = Math.max(0, journey.wagon - pace.wear - (journey.weather === "Rain" ? 2 : 0));
         if (journey.pace === "hard" && Math.random() < .13) {
-            const member = aliveParty()[randomInt(0, aliveParty().length - 1)];
-            member.health = Math.max(1, member.health - randomInt(6, 15));
+            const survivors = aliveParty();
+            if (survivors.length > 0) {
+                const member = survivors[randomInt(0, survivors.length - 1)];
+                member.health = Math.max(1, member.health - randomInt(6, 15));
+            }
         }
         if (distance < 5 && river)
             log(`The party reaches the ${river.name} after a short day's march.`);
